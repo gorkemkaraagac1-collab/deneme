@@ -55,6 +55,9 @@ window.fetch = (input, init = {}) => {
       token = sessionStorage.getItem("gk_session_token") || localStorage.getItem("access_token")
         || localStorage.getItem("gk_backend_jwt") || "";
     } catch (_) {}
+    // Unsent audit events go out first, while the session is still valid.
+    const data = window.LeaseQantBrowserData;
+    const sent = data?.hasPending() ? Promise.race([data.sendPending(token), new Promise(r => setTimeout(r, 3000))]) : null;
     // Sunucu çerezi (gk_session) ve sekmedeki oturum anahtarı da silinmeli;
     // aksi halde aynı sekmede korumalı sayfaya dönülünce oturum açık kalır.
     [
@@ -68,10 +71,13 @@ window.fetch = (input, init = {}) => {
     try { sessionStorage.removeItem("gk_session_token"); } catch (_) {}
     const done = () => window.location.replace("login.html");
     const headers = token ? { Authorization: "Bearer " + token } : {};
-    const timer = setTimeout(done, 3000);
-    _gkFetch("https://api.leaseqant.com/api/auth/logout", { method: "POST", credentials: "include", headers })
-      .catch(() => {})
-      .finally(() => { clearTimeout(timer); done(); });
+    const closeSession = () => {
+      const timer = setTimeout(done, 3000);
+      _gkFetch("https://api.leaseqant.com/api/auth/logout", { method: "POST", credentials: "include", headers })
+        .catch(() => {})
+        .finally(() => { clearTimeout(timer); done(); });
+    };
+    if (sent) sent.finally(closeSession); else closeSession();
   };
 
   const VIEW_TITLES = {
