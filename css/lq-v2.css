@@ -1670,3 +1670,14 @@ html[data-lq-ui="2"] #v26PageHost .lq-op-event-block th, html[data-lq-ui="2"] #v
 html[data-lq-ui="2"] #v26PageHost .lq-op-stepper { background: var(--lq-surface-2, #F6F8FB) !important; background-image: none !important; border: 1px solid var(--lq-line) !important; border-radius: 10px; padding: 10px 12px !important; }
 html[data-lq-ui="2"] #v26PageHost .lq-op-stepper li { color: var(--lq-ink-2) !important; }
 html[data-lq-ui="2"] .lq-cv-change td { font-size: 11px; color: var(--lq-ink-3); font-style: italic; background: transparent; }
+
+/* ADMIN: masked supplier name shown for a written reason */
+.lq-reveal { width: min(440px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--lq-line, #dfe5ec); border-radius: 12px; color: var(--lq-ink, #0f1f33); background: #fff; }
+.lq-reveal::backdrop { background: rgba(8, 18, 32, .45); }
+.lq-reveal h2 { margin: 0 0 6px; font-size: 19px; }
+.lq-reveal p { margin: 0 0 14px; font-size: 13px; }
+.lq-reveal label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.lq-reveal textarea { box-sizing: border-box; width: 100%; padding: 10px; border: 1px solid #b9c4d0; border-radius: 8px; font: inherit; }
+.lq-reveal .lq-reveal-name { font-size: 20px; font-weight: 600; overflow-wrap: anywhere; }
+.lq-reveal .lq-reveal-error { min-height: 18px; margin: 6px 0; color: #b42318; }
+.lq-reveal-actions { display: flex; justify-content: flex-end; gap: 10px; }

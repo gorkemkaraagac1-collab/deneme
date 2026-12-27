@@ -178,6 +178,54 @@
   }
   function closeDetail() { ($("closeDetailModal") || $("closeDetailModalFooter"))?.click(); }
 
+  // ADMIN sees masked supplier names. The server shows one contract's name for
+  // a written reason and records it in the audit trail; it also enforces the
+  // role. The name lives only in this dialog and goes away with it.
+  function canReveal() {
+    try { return String(JSON.parse(global.localStorage.getItem("current_user") || "null")?.role).toUpperCase() === "ADMIN"; } catch (_) { return false; }
+  }
+  function revealSupplier(contractId) {
+    doc.querySelector(".lq-reveal")?.remove();
+    const box = doc.createElement("dialog");
+    box.className = "lq-reveal";
+    box.setAttribute("aria-labelledby", "lqRevealTitle");
+    box.innerHTML = `<form method="dialog" novalidate><h2 id="lqRevealTitle">Kiraya vereni göster</h2>
+      <p>${esc(contractId)} · Gerekçeniz ve adınız denetim izine kaydedilir.</p>
+      <label for="lqRevealReason">Gerekçe</label><textarea id="lqRevealReason" rows="3" maxlength="500"></textarea>
+      <p class="lq-reveal-error" role="alert"></p>
+      <div class="lq-reveal-actions"><button type="button" class="lq-cv-btn" data-lq-reveal-close>Kapat</button><button type="submit" class="lq-cv-btn is-dark">Göster</button></div></form>`;
+    const close = () => box.remove();
+    box.addEventListener("close", close);
+    box.querySelector("[data-lq-reveal-close]").addEventListener("click", close);
+    box.querySelector("form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const error = box.querySelector(".lq-reveal-error"), button = box.querySelector('[type="submit"]');
+      const reason = box.querySelector("textarea").value.trim();
+      error.textContent = reason.length < 10 ? "Gerekçe en az 10 karakter olmalı." : "";
+      if (error.textContent) return;
+      button.disabled = true;
+      try {
+        const response = await global.fetch(`https://api.leaseqant.com/api/contracts/${encodeURIComponent(contractId)}/reveal-supplier`,
+          { method: "POST", credentials: "include", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason }) });
+        if (!response.ok) throw new Error(String(response.status));
+        const { revealedName } = await response.json();
+        const name = doc.createElement("p");
+        name.className = "lq-reveal-name";
+        name.setAttribute("role", "status");
+        name.textContent = revealedName;
+        box.querySelector("label").remove();
+        box.querySelector("textarea").replaceWith(name);
+        button.remove();
+      } catch (_) {
+        error.textContent = "Ad açılamadı. Lütfen tekrar deneyin.";
+        button.disabled = false;
+      }
+    });
+    doc.body.append(box);
+    if (typeof box.showModal === "function") box.showModal(); else box.setAttribute("open", "");
+    box.querySelector("textarea").focus();
+  }
+
   // Option judgements can change the measured lease term (TFRS 16.18-21).
   function measuredTermText(c) {
     const term = state.report?.row?.status === "SUPPORTED" ? state.report.row.leaseTerm : null;
@@ -215,6 +263,7 @@
             <button type="button" role="menuitem" data-lq-cv-act="html">Rapor (HTML)</button>
             <button type="button" role="menuitem" data-lq-cv-act="csv" ${state.report?.row?.status === "SUPPORTED" ? "" : "disabled"}>Hesaplama tablosu (CSV)</button>
             <button type="button" role="menuitem" data-lq-cv-act="edit">Sözleşmeyi düzenle</button>
+            ${canReveal() ? '<button type="button" role="menuitem" data-lq-cv-act="reveal">Kiraya vereni göster</button>' : ""}
             <button type="button" role="menuitem" class="is-danger" data-lq-cv-act="delete">Arşivle / sil</button>
           </div></div>
       </div></div>`;
@@ -572,6 +621,7 @@
       if (a === "csv") downloadCsv();
       else if (a === "delete") $("deleteContract")?.click();
       else if (a === "edit") editContract();
+      else if (a === "reveal") revealSupplier(state.contractId);
       else if (a === "pdf" || a === "html") global.GK_TFRS16?.exportReport?.(state.contractId, a);
       return;
     }
