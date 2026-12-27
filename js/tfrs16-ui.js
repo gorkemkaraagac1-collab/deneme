@@ -1934,7 +1934,8 @@ window.fetch = (input, init = {}) => {
     if (!event?.id || typeof window === "undefined") return;
     const pending = loadPendingAuditSync();
     if (!pending.some(item => item.id === event.id)) {
-      pending.push(event);
+      // Whose event it is: only that user's session may send it.
+      pending.push({ ...event, queuedBy: window.LeaseQantBrowserData?.ownerId() || undefined });
       savePendingAuditSync(pending);
     }
     // DÜZELTME (2026-09-17, Burhan'ın Close Dashboard'da "25 kontratın
@@ -1961,15 +1962,17 @@ window.fetch = (input, init = {}) => {
     if (!pending.length || typeof tfrs16ApiFetch !== "function" || !tfrs16GetToken()) return { sent: 0, remaining: pending.length };
     const remaining = [];
     let sent = 0;
+    const browserData = window.LeaseQantBrowserData;
     for (const event of pending) {
+      if (browserData && !browserData.isMine(event)) { remaining.push(event); continue; }
       try {
-        await tfrs16ApiFetch("/api/audit", { method: "POST", body: JSON.stringify(event) });
+        await tfrs16ApiFetch("/api/audit", { method: "POST", body: JSON.stringify(browserData ? browserData.payload(event) : event) });
         sent++;
       } catch (error) {
         if (error?.status === 403 || error?.status === 404) {
           try {
             const rejected = JSON.parse(localStorage.getItem(AUDIT_REJECTED_SYNC_KEY) || "[]");
-            rejected.push({ event, rejectedAt: new Date().toISOString(), status: error.status, reason: error.message });
+            rejected.push({ event: browserData ? browserData.withoutValues(event) : event, rejectedAt: new Date().toISOString(), status: error.status, reason: error.message });
             localStorage.setItem(AUDIT_REJECTED_SYNC_KEY, JSON.stringify(rejected.slice(-500)));
           } catch (_) {}
           // 403/404 is a terminal outcome for this browser event (the
@@ -1983,7 +1986,9 @@ window.fetch = (input, init = {}) => {
         }
       }
     }
-    savePendingAuditSync(remaining);
+    // Events queued while this run was sending are not in `pending`: keep them.
+    const seen = new Set(pending.map(event => event.id));
+    savePendingAuditSync(remaining.concat(loadPendingAuditSync().filter(event => !seen.has(event.id))));
     return { sent, remaining: remaining.length };
   }
   /* eslint-enable no-console, no-empty */
