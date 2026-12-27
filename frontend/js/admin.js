@@ -1432,6 +1432,7 @@ const ADMIN_ACTION_LABEL = {
     CREATE_COMPANY: "Şirket oluşturuldu", UPDATE_COMPANY_STATUS: "Şirket durumu değişti",
     CREATE_LICENSE: "Lisans atandı", EXTEND_LICENSE: "Lisans süresi uzatıldı", CANCEL_LICENSE: "Lisans iptal edildi",
     UPDATE_LICENSE_LIMITS: "Lisans limiti güncellendi", UPDATE_PLAN: "Plan güncellendi",
+    SUPPLIER_NAME_REVEALED: "Kiraya veren adı görüntülendi",
     PERIOD_CLOSED: "Dönem kapatıldı", PERIOD_REOPENED: "Dönem yeniden açıldı",
     INFLATION_INDEX_SYNCED: "Endeks TÜİK'ten alındı", INFLATION_INDEX_OVERRIDDEN: "Endeks değiştirildi",
     INFLATION_INDEX_MANUAL_ENTRY_CREATED: "Endeks elle girildi", INFLATION_INDEX_VERIFIED: "Endeks doğrulandı",
