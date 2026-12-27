@@ -283,8 +283,9 @@ test('disclosure uses a complete month by default and blocks reversed date range
   assert.match(target.querySelector('[role="status"]').textContent, /onaylı, kaynak bağlı hesaplama kaydı/);
   assert.equal(target.querySelector('[role="alert"]'), null);
   const start = target.querySelector('#disclosureStart'), end = target.querySelector('#disclosureDate');
-  start.value = '2026-09-01'; start.dispatchEvent(new window.Event('change', { bubbles: true }));
-  end.value = '2026-06-30'; end.dispatchEvent(new window.Event('change', { bubbles: true }));
+  // End first, and in the past: the range stays reversed at every step whatever today's default month is.
+  end.value = '2020-06-30'; end.dispatchEvent(new window.Event('change', { bubbles: true }));
+  start.value = '2020-09-01'; start.dispatchEvent(new window.Event('change', { bubbles: true }));
   await new Promise(resolve => setTimeout(resolve, 0));
   assert.equal(calls.length, 1);
   assert.match(target.querySelector('[role="alert"]').textContent, /başlangıcı, dönem sonundan sonra olamaz/);
