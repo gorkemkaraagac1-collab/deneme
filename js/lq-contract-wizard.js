@@ -61,11 +61,22 @@
   const optText = id => { const el = $(id); return el && el.tagName === "SELECT" ? (el.selectedOptions[0]?.textContent || "").trim() : val(id); };
   const trDate = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || "")); return m ? `${m[3]}.${m[2]}.${m[1]}` : ""; };
   const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  function months(a, b) {
-    const x = /^(\d{4})-(\d{2})-(\d{2})/.exec(a || ""), y = /^(\d{4})-(\d{2})-(\d{2})/.exec(b || "");
-    if (!x || !y) return null;
-    let n = (+y[1] - +x[1]) * 12 + (+y[2] - +x[2]);
-    if (+y[3] >= +x[3] - 1) n += 1;
+  function months(start, end) {
+    const a = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(start || "")), b = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(end || ""));
+    if (!a || !b) return null;
+    // An end date on the anniversary day itself (01.02–01.02) is the exclusive
+    // boundary, as in the server payment calendar: no extra month.
+    const lastOfMonth = new Date(Date.UTC(+b[1], +b[2], 0)).getUTCDate();
+    if (+b[3] === Math.min(+a[3], lastOfMonth)) return Math.max(1, (+b[1] - +a[1]) * 12 + (+b[2] - +a[2]));
+    // A term ends the day before an anniversary: count whole months to the
+    // day after the end (01.01–31.12 = 12, 20.04.2025–19.04.2030 = 60); a
+    // remaining partial month counts as one.
+    const next = new Date(Date.UTC(+b[1], +b[2] - 1, +b[3] + 1));
+    let n = (next.getUTCFullYear() - +a[1]) * 12 + (next.getUTCMonth() + 1 - +a[2]);
+    // A month-end anchor (29–31) whose term ends on a shorter month's last
+    // day lands on the 1st: that is a whole month, not a partial one.
+    if (next.getUTCDate() > +a[3]) n += 1;
+    else if (next.getUTCDate() === 1 && +a[3] > 28) n -= 1;
     return n > 0 ? n : null;
   }
 

@@ -4155,31 +4155,6 @@ window.fetch = (input, init = {}) => {
      DATE / PERIOD ENGINE
   ========================================================== */
 
-  function monthsBetween(start, end) {
-
-    const startDate = parseDate(start);
-    const endDate = parseDate(end);
-
-    if (!startDate || !endDate) {
-      return 0;
-    }
-
-    const months =
-      (
-        endDate.getFullYear() -
-        startDate.getFullYear()
-      ) * 12 +
-      (
-        endDate.getMonth() -
-        startDate.getMonth()
-      );
-
-    return Math.max(
-      1,
-      months + 1
-    );
-  }
-
   /* ==========================================================
      PAYMENT FREQUENCY / TIMING HELPERS (V16.3 fix)
      ----------------------------------------------------------
@@ -4320,7 +4295,7 @@ window.fetch = (input, init = {}) => {
         initialLiability: Number(firstRow.openingLiability) || 0,
         initialROU: Number(firstRow.rouOpening) || 0,
         depreciation: (Number(firstRow.depreciation) || 0) / monthsCoveredFirst,
-        depreciationMonths: monthsBetween(contract.startDate, contract.endDate)
+        depreciationMonths: datedTermMonths(normalizeDate(contract.startDate), normalizeDate(contract.endDate))
       };
 
       return { core, measurement };
@@ -5490,9 +5465,9 @@ window.fetch = (input, init = {}) => {
       end
     ) {
       const termMonths =
-        monthsBetween(
-          contract.startDate,
-          contract.endDate
+        datedTermMonths(
+          normalizeDate(contract.startDate),
+          normalizeDate(contract.endDate)
         );
 
       if (termMonths > 12) {

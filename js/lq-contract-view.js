@@ -37,7 +37,7 @@
   };
   const nf2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const nf0 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
-  const money = v => isNum(v) ? (v < 0 ? `(${nf2.format(-v)})` : nf2.format(v)) : "—";
+  const money = v => isNum(v) ? (v < 0 ? `(${nf2.format(-v)})` : nf2.format(v || 0)) : "—";
   const money0 = v => isNum(v) ? nf0.format(v) : "—";
   const trDate = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || "")); return m ? `${m[3]}.${m[2]}.${m[1]}` : "—"; };
   const MONTHS = ["Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"];
@@ -45,6 +45,10 @@
   function monthsBetween(start, end) {
     const a = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(start || "")), b = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(end || ""));
     if (!a || !b) return null;
+    // An end date on the anniversary day itself (01.02–01.02) is the exclusive
+    // boundary, as in the server payment calendar: no extra month.
+    const lastOfMonth = new Date(Date.UTC(+b[1], +b[2], 0)).getUTCDate();
+    if (+b[3] === Math.min(+a[3], lastOfMonth)) return Math.max(1, (+b[1] - +a[1]) * 12 + (+b[2] - +a[2]));
     // A term ends the day before an anniversary: count whole months to the
     // day after the end (01.01–31.12 = 12, 20.04.2025–19.04.2030 = 60); a
     // remaining partial month counts as one.
