@@ -21,8 +21,8 @@
   const isNum = v => typeof v === "number" && Number.isFinite(v);
   const nf0 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
   const nf2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const acc0 = v => isNum(v) ? (v < 0 ? `(${nf0.format(-v)})` : nf0.format(v)) : "—";
-  const acc2 = v => isNum(v) ? (v < 0 ? `(${nf2.format(-v)})` : nf2.format(v)) : "—";
+  const acc0 = v => isNum(v) ? (v < 0 ? `(${nf0.format(-v)})` : nf0.format(v || 0)) : "—";
+  const acc2 = v => isNum(v) ? (v < 0 ? `(${nf2.format(-v)})` : nf2.format(v || 0)) : "—";
   const trDate = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || "")); return m ? `${m[3]}.${m[2]}.${m[1]}` : "—"; };
   const MONTHS_LONG = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
   const monthName = iso => { const m = /^(\d{4})-(\d{2})/.exec(String(iso || "")); return m ? `${MONTHS_LONG[+m[2] - 1]} ${m[1]}` : ""; };

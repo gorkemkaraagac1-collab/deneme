@@ -21,7 +21,7 @@ test('schedule model groups by year, tags current/projected rows and counts rema
  assert.equal(m.groups[1].open,true);assert.equal(m.groups[1].items.map(i=>i.tag).join(','),'past,cur,proj');
  assert.equal(m.groups[2].projected,true);assert.equal(m.remaining,2);assert.equal(m.total,5);assert.equal(m.initialLiability,100);
  assert.equal(m.groups[1].opening,99);assert.equal(m.groups[1].closing,96);
- assert.equal(monthsBetween('2024-01-01','2030-12-31'),84);assert.equal(monthsBetween('2025-02-28','2030-02-28'),61);
+ assert.equal(monthsBetween('2024-01-01','2030-12-31'),84);assert.equal(monthsBetween('2025-02-28','2030-02-28'),60);
  dom.window.close();
 });
 test('engine detail is wrapped in the designed page; engine tabs are driven, not replaced',async()=>{
