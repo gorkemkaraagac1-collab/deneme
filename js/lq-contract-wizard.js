@@ -25,7 +25,7 @@
     startDate: "term", endDate: "term", usefulLifeMonths: "term", renewalOption: "term", renewalDate: "term", renewalOptionExpectedToExercise: "term", terminationOptionExpectedToExercise: "term", purchaseOptionExpectedToExercise: "term", leaseTermEvidenceReference: "term", renewalEndDate: "term",
     terminationOption: "term", terminationDate: "term", terminationPenalty: "term", purchaseOption: "term", purchaseOptionPrice: "term",
     residualValueGuarantee: "term", expectedResidualValueGuaranteePayment: "term", ownershipTransfer: "term",
-    monthlyPayment: "payments", paymentFrequency: "payments", paymentTiming: "payments", leaseIncreaseType: "payments", leaseIncreaseRate: "payments",
+    monthlyPayment: "payments", rentBasis: "payments", depositAmount: "payments", paymentFrequency: "payments", paymentTiming: "payments", leaseIncreaseType: "payments", leaseIncreaseRate: "payments",
     indexBaseRate: "payments", indexCurrentRate: "payments", indexReviewMonth: "payments", indexReviewDay: "payments",
     variablePayment: "payments", variablePaymentType: "payments", inSubstanceFixedPayment: "payments", explicitPaymentSchedule: "payments", rentFreePeriods: "payments", prepaidFirstCount: "payments", prepayments: "payments",
     discountRate: "measure", initialDirectCosts: "measure", leaseIncentives: "measure", leaseIncentiveReceivables: "measure", depreciationAllocationProduction: "measure", restorationObligation: "measure",
@@ -133,6 +133,8 @@
       ["Süre", `${trDate(val("startDate"))} – ${trDate(val("endDate"))}`], ["Dönemsel ödeme", `${val("monthlyPayment")} ${val("currency")}`],
       ["Sıklık / zaman", `${optText("paymentFrequency")} · ${optText("paymentTiming")}`], ["Artış", optText("leaseIncreaseType")],
       ["Peşin ödenen kira", Number(val("prepayments")) ? `${val("prepayments")} ${val("currency")}` : ""],
+      ["Kira stopajı / KDV", Number(val("withholdingRate")) || Number(val("vatRate")) ? `%${val("withholdingRate") || 0} / %${val("vatRate") || 0}${val("rentBasis") === "NET" ? " · net kira" : ""}` : ""],
+      ["İade edilecek depozito", Number(val("depositAmount")) ? `${val("depositAmount")} ${val("currency")} · ${trDate(val("depositRefundDate"))}` : ""],
       ["İskonto oranı", val("discountRate") ? `%${val("discountRate")}` : ""]
     ];
     const invalid = STEPS.map((st, i) => [i, firstInvalid(panels[st.id])]).filter(([, c]) => c);

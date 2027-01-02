@@ -412,6 +412,18 @@
                 <label for="monthlyPayment">Dönemsel ödeme *</label>
                 <input type="number" id="monthlyPayment" name="monthlyPayment" min="0" step="0.01" required placeholder="0" />
               </div>
+              <div class="form-field" style="grid-column:1 / -1;">
+                <label for="rentBasis">Kira stopajı ve KDV</label>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">
+                  <label for="rentBasis">Kira net mi, brüt mü?<select id="rentBasis" name="rentBasis"><option value="GROSS">Brüt (stopaj dahil)</option><option value="NET">Net (ele geçen)</option></select></label>
+                  <label for="rentNetPayment" id="rentNetPaymentField" hidden>Net kira<input type="number" id="rentNetPayment" name="rentNetPayment" min="0" step="0.01" placeholder="0" /></label>
+                  <label for="withholdingRate">Stopaj oranı (%)<input type="number" id="withholdingRate" name="withholdingRate" min="0" max="99.99" step="0.01" placeholder="0" /></label>
+                  <label for="vatRate">KDV oranı (%)<input type="number" id="vatRate" name="vatRate" min="0" max="100" step="0.01" placeholder="0" /></label>
+                  <label for="vatDeductible">KDV indirilebilir mi?<select id="vatDeductible" name="vatDeductible"><option value="yes">Evet (191)</option><option value="no">Hayır (gider)</option></select></label>
+                </div>
+                <small>İsteğe bağlı. Kiraya veren gerçek kişiyse stopaj genellikle %20'dir (GVK 94). KDV'yi kiraya eklemeyin; yükümlülüğe girmez, yalnızca ödeme fişinde yer alır.</small>
+                <small id="rentTaxStatus" role="status" aria-live="polite" style="display:block;margin-top:6px;"></small>
+              </div>
               <div class="form-field">
                 <label for="discountRate">İskonto oranı (% yıllık) *</label>
                 <input type="number" id="discountRate" name="discountRate" min="0" step="0.01" required placeholder="Örn. 18" />
@@ -541,6 +553,16 @@
               <div class="form-field">
                 <label for="prepayments">Peşin ödemeler</label>
                 <input type="number" id="prepayments" name="prepayments" min="0" step="0.01" value="0" />
+              </div>
+              <div class="form-field" style="grid-column:1 / -1;">
+                <label for="depositAmount">İade edilecek depozito</label>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;">
+                  <label for="depositAmount">Tutar<input type="number" id="depositAmount" name="depositAmount" min="0" step="0.01" placeholder="0" /></label>
+                  <div><label for="depositRefundDate">İade tarihi</label><input type="date" id="depositRefundDate" name="depositRefundDate" /></div>
+                  <label for="depositMarketRate">Piyasa faizi (% yıllık)<input type="number" id="depositMarketRate" name="depositMarketRate" min="0" max="1000" step="0.01" placeholder="0" /></label>
+                </div>
+                <small>İsteğe bağlı; sözleşme para biriminde. Bugünkü değeri alacak (TFRS 9.B5.1.1), kalanı kullanım hakkı varlığı olur (TFRS 16.24(b)). "Peşin ödemeler" alanına ayrıca yazmayın.</small>
+                <small id="depositStatus" role="status" aria-live="polite" style="display:block;margin-top:6px;"></small>
               </div>
               <div class="form-field">
                 <label for="rentFreePeriods">Kira ücretsiz dönemler</label>
@@ -775,14 +797,15 @@
   <script src="js/tfrs16-private-cache-ui.js?v=20261017-brand3"></script>
   <script src="js/tfrs16-journal-ui.js?v=20261017-brand3"></script>
   <script src="js/tfrs16-report-authority-ui.js?v=20261017-brand3"></script>
+  <script src="js/lq-rent-extras.js?v=20270102-tax1"></script>
   <script src="js/lq-prepaid-rents.js?v=20270102-prepaid1"></script>
-  <script src="js/tfrs16-ui.js?v=20270102-prepaid1"></script>
+  <script src="js/tfrs16-ui.js?v=20270102-tax1"></script>
   <script src="js/tfrs16-private-hydration-ui.js?v=20261017-brand3"></script>
   <script src="js/tfrs16-ui-coordinator.js?v=20261017-brand3"></script>
   <script src="js/tfrs16-inflation-ui.js?v=20261017-brand3"></script>
   <script src="js/tfrs16-fx-ui.js?v=20261017-brand3"></script>
   <script src="js/tfrs16-portfolio-ui.js?v=20261017-brand3"></script>
-  <script src="js/tfrs16-disclosure-ui.js?v=20261017-brand3"></script>
+  <script src="js/tfrs16-disclosure-ui.js?v=20270102-tax1"></script>
   <script src="js/tfrs16-disclosure-inputs-ui.js?v=20261017-brand3"></script>
   <script src="js/tfrs16-reporting-ui.js?v=20261017-brand3"></script>
   <script src="js/tfrs16-operations-ui.js?v=20261017-brand3"></script>
@@ -805,9 +828,9 @@
   <script src="js/lq-ui-v2.js?v=20261017-brand3"></script>
   <script src="js/lq-dashboard-charts.js?v=20261017-brand3"></script>
   <script src="js/lq-contract-page.js?v=20261017-brand3"></script>
-  <script src="js/lq-contract-view.js?v=20270102-prepaid1"></script>
+  <script src="js/lq-contract-view.js?v=20270102-tax1"></script>
   <script src="js/lq-pages.js?v=20270102-prepaid1"></script>
-  <script src="js/lq-contract-wizard.js?v=20270102-prepaid1"></script>
+  <script src="js/lq-contract-wizard.js?v=20270102-tax1"></script>
 
 <script type="text/plain" data-report-auth-retired>
 /* LeaseQant Dashboard Bridge V3

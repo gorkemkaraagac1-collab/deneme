@@ -397,6 +397,8 @@ window.fetch = (input, init = {}) => {
       restorationObligationCurrency: details.restorationObligationCurrency || "",
       assetClass: details.assetClass || "",
       depreciationAllocation: details.depreciationAllocation || null,
+      rentTax: details.rentTax || null,
+      refundableDeposit: details.refundableDeposit || null,
       prepayments: details.prepayments !== null && details.prepayments !== undefined ? Number(details.prepayments) : 0,
       leaseIncentives: details.leaseIncentives !== null && details.leaseIncentives !== undefined ? Number(details.leaseIncentives) : 0,
       leaseIncreaseType: details.leaseIncreaseType || "none",
@@ -712,6 +714,8 @@ window.fetch = (input, init = {}) => {
       restorationObligationCurrency: contract.restorationObligationCurrency || "",
       assetClass: contract.assetClass || "",
       depreciationAllocation: contract.depreciationAllocation || null,
+      rentTax: contract.rentTax || null,
+      refundableDeposit: contract.refundableDeposit || null,
       prepayments: Number(contract.prepayments) || 0,
       leaseIncentives: Number(contract.leaseIncentives) || 0,
       leaseIncreaseType: contract.leaseIncreaseType || "none",
@@ -4989,6 +4993,7 @@ window.fetch = (input, init = {}) => {
     setInput("depreciationAllocationProduction", contract?.depreciationAllocation?.production);
     setInput("depreciationAllocationSelling", contract?.depreciationAllocation?.selling);
     setInput("depreciationAllocationAdministrative", contract?.depreciationAllocation?.administrative);
+    window.LeaseQantRentExtras?.fill(contract);
     window.LeaseQantPrepaidRents?.sync();
 
     injectAssetClassField(contract);
@@ -5413,6 +5418,7 @@ window.fetch = (input, init = {}) => {
     }
 
     if (contract.depreciationAllocationError) errors.push(contract.depreciationAllocationError);
+    errors.push(...(contract.rentExtraErrors || []));
     (contract.rentFreePeriodErrors || []).forEach(error => errors.push(error));
     (contract.rentFreePeriods || []).forEach(r => {
       if (dated) errors.push("Düzensiz ödeme takviminde kira ücretsiz dönem kullanılmaz; ilgili ödemeleri takvimden çıkarın.");
@@ -5901,6 +5907,12 @@ window.fetch = (input, init = {}) => {
         const allocation = parseDepreciationAllocation(getInput);
         contract.depreciationAllocation = allocation.value;
         contract.depreciationAllocationError = allocation.error;
+        // Rent taxes and deposit; without the helper the stored facts stay.
+        const extras = window.LeaseQantRentExtras?.read();
+        contract.rentTax = extras ? extras.rentTax : existing?.rentTax || null;
+        contract.refundableDeposit = extras ? extras.refundableDeposit : existing?.refundableDeposit || null;
+        contract.prepayments = Math.round((contract.prepayments + (extras?.rouAddition || 0)) * 100) / 100;
+        contract.rentExtraErrors = extras?.errors || [];
 
         if (contract.paymentFrequency === "irregular") {
           const parsed = parseExplicitPaymentSchedule(getInput("explicitPaymentSchedule"), contract.currency);
@@ -5921,6 +5933,7 @@ window.fetch = (input, init = {}) => {
         delete contract.explicitPaymentScheduleErrors;
         delete contract.rentFreePeriodErrors;
         delete contract.depreciationAllocationError;
+        delete contract.rentExtraErrors;
         contract.rentFreePeriods = contract.rentFreePeriods.map(({ line, ...row }) => row);
         if (contract.explicitPaymentSchedule) contract.explicitPaymentSchedule = contract.explicitPaymentSchedule.map(({ line, ...row }) => row);
 
@@ -11601,7 +11614,8 @@ window.fetch = (input, init = {}) => {
         try { saveCustomAssetClass(data.assetClass); } catch (error) {}
       }
     }
-    if (data.prepayments !== undefined) base.prepayments = data.prepayments;
+    // The file carries the prepaid rents only; a deposit difference is kept.
+    if (data.prepayments !== undefined) base.prepayments = data.prepayments + (Number(base.refundableDeposit?.rouAddition) || 0);
     if (data.leaseIncentives !== undefined) base.leaseIncentives = data.leaseIncentives;
     if (data.leaseIncreaseType !== undefined) base.leaseIncreaseType = data.leaseIncreaseType;
     if (data.leaseIncreaseRate !== undefined) base.leaseIncreaseRate = data.leaseIncreaseRate;
