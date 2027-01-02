@@ -408,6 +408,8 @@
         ${c.paymentFrequency === "irregular"
           ? row("Ödeme takvimi", `${esc(String((c.explicitPaymentSchedule || []).length))} ödeme · toplam ${money((c.explicitPaymentSchedule || []).reduce((t, r) => t + Number(r.amount || 0), 0))} ${esc(c.currency || "")}`, "lq-cv-mono")
           : row("Dönemsel ödeme", `${money(Number(c.monthlyPayment))} ${esc(c.currency || "")}`, "lq-cv-mono")}
+        ${c.rentTax ? row("Stopaj / KDV", `%${esc(nf2.format(c.rentTax.withholdingRate))} / %${esc(nf2.format(c.rentTax.vatRate))}${c.rentTax.basis === "NET" ? " · net kira" : ""}`, "lq-cv-mono") : ""}
+        ${c.refundableDeposit ? row("İade edilecek depozito", `${money(Number(c.refundableDeposit.amount))} · ${trDate(c.refundableDeposit.refundDate)}`, "lq-cv-mono") : ""}
         ${row("İskonto oranı", `%${esc(nf2.format(Number(c.discountRate) || 0))}`, "lq-cv-mono")}
         ${row("Artış", inc)}
         ${row("İlk doğrudan maliyet", money(Number(c.initialDirectCosts) || 0), "lq-cv-mono")}

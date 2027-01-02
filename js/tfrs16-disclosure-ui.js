@@ -413,11 +413,14 @@
 
   // ---------- TFRS 16 period journal (shared by Dipnotlar and Yevmiye) ----------
   const JOURNAL_ERRORS = { JOURNAL_REQUIRES_CONFIGURATION: "Bu dönem için onaylı hesap eşlemesi yok. Yönetim → Hesap eşlemesi ekranından onaylayın.",
+    REPORTING_FX_RATE_REQUIRED: "Depozitonun çevrimi için doğrulanmış TCMB kuru eksik.",
     JOURNAL_TMS29_INDEX_REQUIRED: "TMS 29 için doğrulanmış TÜFE eksik", JOURNAL_CURRENCY_PROFILE_REQUIRED: "Şirketin onaylı para birimi profili gerekli." };
   const JOURNAL_MOVEMENTS = { INITIAL_RECOGNITION: "İlk muhasebeleştirme", INTEREST: "Faiz", CONTRACTUAL_PAYMENT: "Sözleşmesel ödeme",
     DEPRECIATION: "Amortisman", MODIFICATION_REMEASUREMENT: "Modifikasyon (kapsam/koşul değişikliği)", REASSESSMENT_REMEASUREMENT: "Yeniden değerlendirme (TÜFE / süre)", FX_DIFFERENCE: "Kur farkı (TMS 21)",
     TMS29_RESTATEMENT: "Enflasyon düzeltmesi (TMS 29)", SUBLEASE_DERECOGNITION: "Alt kiralama devri", SUBLEASE_INCOME: "Alt kiralama geliri",
-    EXEMPT_LEASE_EXPENSE: "İstisna kira gideri", SALE_AND_LEASEBACK: "Satış ve geri kiralama (TFRS 16.100)", SUBLEASE_RECEIPT: "Alt kiralama tahsilatı" };
+    EXEMPT_LEASE_EXPENSE: "İstisna kira gideri", SALE_AND_LEASEBACK: "Satış ve geri kiralama (TFRS 16.100)", SUBLEASE_RECEIPT: "Alt kiralama tahsilatı",
+    DEPOSIT_PAYMENT: "Verilen depozito (TFRS 9)", DEPOSIT_INTEREST: "Depozito faiz geliri (TFRS 9)", DEPOSIT_REFUND: "Depozito iadesi", DEPOSIT_RECLASSIFICATION: "Depozitonun kısa vadeye aktarımı",
+    TMS29_MONETARY_POSITION: "Net parasal pozisyon kazancı / kaybı (TMS 29)" };
   const money2 = v => Number(v || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function journalErrorText(error) {
     const code = error?.code || error?.details?.code;
@@ -425,6 +428,8 @@
     const prefixed = { JOURNAL_ACCOUNT_MAPPING_MISSING: `Hesap eşlemesinde "${detail}" amacı tanımlı değil. Yönetim → Hesap eşlemesi ekranında eşlemeyi yeniden onaylayın (yeni amaçlar eklenmiş olabilir).`,
       JOURNAL_SLB_SOURCE_REFRESH_REQUIRED: `${detail} için satış ve geri kiralama kaynağı eski. Bu dönem için "Güvenilir kaynağı oluştur" ile kaynağı yenileyin.`,
       JOURNAL_SOURCE_NOT_CALCULABLE: `${detail} sözleşmesinde "${field}" tutarı hesaplanamadı (dipnotta "Kaynak gerekli").`,
+      JOURNAL_DEPOSIT_NOT_IN_ROU: `${detail} sözleşmesinin kaynağı depozitodan önce oluşturulmuş. Bu dönem için "Güvenilir kaynağı oluştur" ile kaynağı yenileyin.`,
+      JOURNAL_DEPOSIT_EXEMPT_LEASE_UNSUPPORTED: `${detail}: muaf kiralamada depozito desteklenmiyor.`,
       JOURNAL_SOURCE_UNBALANCED: `${detail} sözleşmesinin fişi dengelenemedi.` }[base];
     if (prefixed) return prefixed;
     const months = error?.details?.missingMonths;
