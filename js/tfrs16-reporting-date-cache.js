@@ -43,6 +43,7 @@
       variablePayment: contract.variablePayment || "",
       variablePaymentType: contract.variablePaymentType || "",
       inSubstanceFixedPayment: contract.inSubstanceFixedPayment || "",
+      depreciationAllocation: contract.depreciationAllocation || null,
       rentFreePeriods: Array.isArray(contract.rentFreePeriods) ? contract.rentFreePeriods : [],
       terminationOption: contract.terminationOption === true,
       terminationDate: contract.terminationDate || "",

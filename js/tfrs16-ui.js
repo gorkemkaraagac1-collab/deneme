@@ -396,6 +396,7 @@ window.fetch = (input, init = {}) => {
       restorationObligation: details.restorationObligation !== null && details.restorationObligation !== undefined ? Number(details.restorationObligation) : 0,
       restorationObligationCurrency: details.restorationObligationCurrency || "",
       assetClass: details.assetClass || "",
+      depreciationAllocation: details.depreciationAllocation || null,
       prepayments: details.prepayments !== null && details.prepayments !== undefined ? Number(details.prepayments) : 0,
       leaseIncentives: details.leaseIncentives !== null && details.leaseIncentives !== undefined ? Number(details.leaseIncentives) : 0,
       leaseIncreaseType: details.leaseIncreaseType || "none",
@@ -710,6 +711,7 @@ window.fetch = (input, init = {}) => {
       // restoration on a USD lease); blank = contract currency.
       restorationObligationCurrency: contract.restorationObligationCurrency || "",
       assetClass: contract.assetClass || "",
+      depreciationAllocation: contract.depreciationAllocation || null,
       prepayments: Number(contract.prepayments) || 0,
       leaseIncentives: Number(contract.leaseIncentives) || 0,
       leaseIncreaseType: contract.leaseIncreaseType || "none",
@@ -4984,6 +4986,11 @@ window.fetch = (input, init = {}) => {
       contract?.lowValueAsset === true
     );
 
+    setInput("depreciationAllocationProduction", contract?.depreciationAllocation?.production);
+    setInput("depreciationAllocationSelling", contract?.depreciationAllocation?.selling);
+    setInput("depreciationAllocationAdministrative", contract?.depreciationAllocation?.administrative);
+    window.LeaseQantPrepaidRents?.sync();
+
     injectAssetClassField(contract);
     if (typeof injectV26CurrencyFields === "function") {
       injectV26CurrencyFields(contract);
@@ -5341,6 +5348,22 @@ window.fetch = (input, init = {}) => {
     return { rows: rows.sort((a, b) => a.startDate.localeCompare(b.startDate)), errors };
   }
 
+  // Optional depreciation split in percent (TMS 1.103); blank = single account.
+  function parseDepreciationAllocation(read) {
+    const fields = { production: "Production", selling: "Selling", administrative: "Administrative" };
+    const value = {};
+    for (const [key, suffix] of Object.entries(fields)) {
+      const share = Number(read(`depreciationAllocation${suffix}`) || 0);
+      if (!(share >= 0 && share <= 100)) return { value: null, error: "Amortisman dağılımı: her oran 0 ile 100 arasında olmalı." };
+      if (Math.abs(share * 100 - Math.round(share * 100)) > 1e-6) return { value: null, error: "Amortisman dağılımı: oranlarda en çok iki ondalık kullanın." };
+      if (share > 0) value[key] = share;
+    }
+    const total = Object.values(value).reduce((sum, share) => sum + Math.round(share * 100), 0) / 100;
+    if (total === 0) return { value: null, error: null };
+    return total === 100 ? { value, error: null }
+      : { value: null, error: `Amortisman dağılımı toplamı %100 olmalı (şu an %${String(total).replace(".", ",")}).` };
+  }
+
   // Remaining dated payments after a date, as editable "Tarih | Tutar | Referans" lines.
   function datedScheduleText(contract, after) {
     return escapeHtml((contract?.explicitPaymentSchedule || []).filter(r => r.economicDate > after)
@@ -5389,6 +5412,7 @@ window.fetch = (input, init = {}) => {
       errors.push("Opsiyonlu sözleşmede kira süresi değerlendirme referansı zorunludur (TFRS 16.18–21).");
     }
 
+    if (contract.depreciationAllocationError) errors.push(contract.depreciationAllocationError);
     (contract.rentFreePeriodErrors || []).forEach(error => errors.push(error));
     (contract.rentFreePeriods || []).forEach(r => {
       if (dated) errors.push("Düzensiz ödeme takviminde kira ücretsiz dönem kullanılmaz; ilgili ödemeleri takvimden çıkarın.");
@@ -5874,6 +5898,9 @@ window.fetch = (input, init = {}) => {
         const rentFree = parseRentFreePeriods(getInput("rentFreePeriods"));
         contract.rentFreePeriods = rentFree.rows;
         contract.rentFreePeriodErrors = rentFree.errors;
+        const allocation = parseDepreciationAllocation(getInput);
+        contract.depreciationAllocation = allocation.value;
+        contract.depreciationAllocationError = allocation.error;
 
         if (contract.paymentFrequency === "irregular") {
           const parsed = parseExplicitPaymentSchedule(getInput("explicitPaymentSchedule"), contract.currency);
@@ -5893,6 +5920,7 @@ window.fetch = (input, init = {}) => {
           );
         delete contract.explicitPaymentScheduleErrors;
         delete contract.rentFreePeriodErrors;
+        delete contract.depreciationAllocationError;
         contract.rentFreePeriods = contract.rentFreePeriods.map(({ line, ...row }) => row);
         if (contract.explicitPaymentSchedule) contract.explicitPaymentSchedule = contract.explicitPaymentSchedule.map(({ line, ...row }) => row);
 

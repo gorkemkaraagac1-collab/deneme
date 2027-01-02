@@ -27,8 +27,8 @@
     residualValueGuarantee: "term", expectedResidualValueGuaranteePayment: "term", ownershipTransfer: "term",
     monthlyPayment: "payments", paymentFrequency: "payments", paymentTiming: "payments", leaseIncreaseType: "payments", leaseIncreaseRate: "payments",
     indexBaseRate: "payments", indexCurrentRate: "payments", indexReviewMonth: "payments", indexReviewDay: "payments",
-    variablePayment: "payments", variablePaymentType: "payments", inSubstanceFixedPayment: "payments", explicitPaymentSchedule: "payments", rentFreePeriods: "payments",
-    discountRate: "measure", initialDirectCosts: "measure", leaseIncentives: "measure", leaseIncentiveReceivables: "measure", prepayments: "measure", restorationObligation: "measure",
+    variablePayment: "payments", variablePaymentType: "payments", inSubstanceFixedPayment: "payments", explicitPaymentSchedule: "payments", rentFreePeriods: "payments", prepaidFirstCount: "payments", prepayments: "payments",
+    discountRate: "measure", initialDirectCosts: "measure", leaseIncentives: "measure", leaseIncentiveReceivables: "measure", depreciationAllocationProduction: "measure", restorationObligation: "measure",
     shortTermLease: "review", lowValueAsset: "review", lowValueWhenNewConfirmed: "review", lowValueStandaloneUseConfirmed: "review",
     lowValueNotHighlyDependentConfirmed: "review", lowValueNoSubleaseConfirmed: "review"
   };
@@ -132,6 +132,7 @@
       ["Sözleşme", val("contractId")], ["Şirket", optText("company")], ["Kiraya veren", val("supplier")], ["Varlık sınıfı", optText("assetClass")],
       ["Süre", `${trDate(val("startDate"))} – ${trDate(val("endDate"))}`], ["Dönemsel ödeme", `${val("monthlyPayment")} ${val("currency")}`],
       ["Sıklık / zaman", `${optText("paymentFrequency")} · ${optText("paymentTiming")}`], ["Artış", optText("leaseIncreaseType")],
+      ["Peşin ödenen kira", Number(val("prepayments")) ? `${val("prepayments")} ${val("currency")}` : ""],
       ["İskonto oranı", val("discountRate") ? `%${val("discountRate")}` : ""]
     ];
     const invalid = STEPS.map((st, i) => [i, firstInvalid(panels[st.id])]).filter(([, c]) => c);
